@@ -1,0 +1,22 @@
+# Android / Gradle
+*.iml
+.gradle/
+build/
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+
+# Android Studio personal settings
+.idea/
+local.properties
+
+# Keys: NEVER commit these. Put API keys in local.properties instead.
+secrets.properties
+*.keystore
+*.jks
+
+# OS junk
+.DS_Store
+Thumbs.db
