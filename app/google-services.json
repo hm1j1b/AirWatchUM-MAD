@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1014555272357",
+    "project_id": "mad-group-project-3a5f6",
+    "storage_bucket": "mad-group-project-3a5f6.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1014555272357:android:c48d366927b8ec64ab194c",
+        "android_client_info": {
+          "package_name": "com.example.airwatchum"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDKjMKkvzuhHrsQ42FqLaBUcWq8-UjTVzw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
