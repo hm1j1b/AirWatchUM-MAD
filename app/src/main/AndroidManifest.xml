@@ -20,6 +20,7 @@
         <activity android:name=".MainActivity" android:exported="false" />
         <activity android:name=".ReportDetailActivity" android:exported="false" />
         <activity android:name=".StaffQueueActivity" android:exported="false" />
+        <activity android:name=".NewReportActivity" android:exported="false" />
     </application>
 
 </manifest>
