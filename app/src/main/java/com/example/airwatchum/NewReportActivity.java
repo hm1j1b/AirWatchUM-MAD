@@ -1,11 +1,14 @@
 package com.example.airwatchum;
 
+import android.graphics.Bitmap;
 import android.net.Uri;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.View;
 import android.widget.ArrayAdapter;
 import android.widget.ImageView;
 import android.widget.Spinner;
+import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.activity.result.ActivityResultLauncher;
@@ -15,6 +18,11 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+
+import com.example.airwatchum.util.ImageUtil;
+
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 /** Form for a student to report campus damage. */
 public class NewReportActivity extends AppCompatActivity {
@@ -26,15 +34,16 @@ public class NewReportActivity extends AppCompatActivity {
 
     private Spinner spIssueType;
     private ImageView ivPreview;
-    private Uri photoUri; // stays null until a photo is chosen
+    private String photoBase64; // stays null until a photo is ready
+
+    // Runs photo work in the background so the screen doesn't freeze.
+    private final ExecutorService executor = Executors.newSingleThreadExecutor();
 
     // Opens Android's photo picker and receives the chosen photo.
     private final ActivityResultLauncher<PickVisualMediaRequest> photoPicker =
             registerForActivityResult(new ActivityResultContracts.PickVisualMedia(), uri -> {
                 if (uri == null) return; // the student closed the picker
-                photoUri = uri;
-                ivPreview.setImageURI(uri);
-                ivPreview.setVisibility(View.VISIBLE);
+                preparePhoto(uri);
             });
 
     @Override
@@ -65,5 +74,32 @@ public class NewReportActivity extends AppCompatActivity {
                         .setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE)
                         .build()));
     }
+
+    private void preparePhoto(Uri uri) {
+        executor.execute(() -> {
+            try {
+                Bitmap bitmap = ImageUtil.loadBitmap(this, uri);
+                String text = ImageUtil.toBase64(bitmap);
+                // Only the main thread may update the screen.
+                runOnUiThread(() -> {
+                    photoBase64 = text;
+                    ivPreview.setImageBitmap(bitmap);
+                    ivPreview.setVisibility(View.VISIBLE);
+                    Log.d("NewReport", "Photo ready, characters: " + text.length());
+                });
+            } catch (Exception e) {
+                Log.e("NewReport", "Could not read photo", e);
+                runOnUiThread(() -> Toast.makeText(
+                        this, "Could not read that photo", Toast.LENGTH_SHORT).show());
+            }
+        });
+    }
+
+    @Override
+    protected void onDestroy() {
+        executor.shutdown();
+        super.onDestroy();
+    }
 }
+
 
