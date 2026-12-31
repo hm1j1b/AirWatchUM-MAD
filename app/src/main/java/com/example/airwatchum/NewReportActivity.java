@@ -6,7 +6,10 @@ import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
 import android.widget.ArrayAdapter;
+import android.widget.Button;
+import android.widget.EditText;
 import android.widget.ImageView;
+import android.widget.ProgressBar;
 import android.widget.Spinner;
 import android.widget.Toast;
 
@@ -19,6 +22,9 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.example.airwatchum.ai.IssueClassifier;
+import com.example.airwatchum.model.Report;
+import com.example.airwatchum.util.FirestoreReportRepository;
 import com.example.airwatchum.util.ImageUtil;
 
 import java.util.concurrent.ExecutorService;
@@ -34,7 +40,13 @@ public class NewReportActivity extends AppCompatActivity {
 
     private Spinner spIssueType;
     private ImageView ivPreview;
-    private String photoBase64; // stays null until a photo is ready
+    private EditText etBuilding;
+    private EditText etDescription;
+    private Button btnSubmit;
+    private ProgressBar progress;
+
+    private String photoBase64;   // stays null until a photo is ready
+    private boolean photoLoading; // true while a photo is being compressed
 
     // Runs photo work in the background so the screen doesn't freeze.
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
@@ -73,15 +85,79 @@ public class NewReportActivity extends AppCompatActivity {
                 new PickVisualMediaRequest.Builder()
                         .setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE)
                         .build()));
+
+        etBuilding = findViewById(R.id.etBuilding);
+        etDescription = findViewById(R.id.etDescription);
+        progress = findViewById(R.id.progress);
+        btnSubmit = findViewById(R.id.btnSubmit);
+        btnSubmit.setOnClickListener(v -> submit());
+    }
+
+    private void submit() {
+        int typePosition = spIssueType.getSelectedItemPosition();
+        String building = etBuilding.getText().toString().trim();
+        String description = etDescription.getText().toString().trim();
+
+        // Stop early if something is missing.
+        if (photoLoading) {
+            showMessage("Photo is still loading");
+            return;
+        }
+        if (typePosition == 0) {
+            showMessage("Choose an issue type");
+            return;
+        }
+        if (building.isEmpty()) {
+            etBuilding.setError("Enter the building");
+            etBuilding.requestFocus();
+            return;
+        }
+        if (description.isEmpty()) {
+            etDescription.setError("Describe the problem");
+            etDescription.requestFocus();
+            return;
+        }
+
+        Report report = new Report();
+        // Minus 1 because position 0 is the "Choose issue type" label.
+        report.setIssueType(IssueClassifier.ISSUE_TYPES.get(typePosition - 1));
+        report.setBuilding(building);
+        report.setDescription(description);
+        report.setPhotoBase64(photoBase64); // null if no photo, which is allowed
+        // Latitude and longitude stay 0 until the map role provides LocationHelper.
+
+        setSaving(true);
+        new FirestoreReportRepository().createReport(report)
+                .addOnSuccessListener(this, id -> {
+                    showMessage("Report submitted");
+                    finish(); // back to the list, which reloads itself
+                })
+                .addOnFailureListener(this, e -> {
+                    setSaving(false);
+                    Log.e("NewReport", "Could not save report", e);
+                    showMessage("Could not submit: " + e.getMessage());
+                });
+    }
+
+    // Disables Submit while saving, so one report can't be sent twice.
+    private void setSaving(boolean saving) {
+        btnSubmit.setEnabled(!saving);
+        progress.setVisibility(saving ? View.VISIBLE : View.GONE);
+    }
+
+    private void showMessage(String message) {
+        Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
     }
 
     private void preparePhoto(Uri uri) {
+        photoLoading = true;
         executor.execute(() -> {
             try {
                 Bitmap bitmap = ImageUtil.loadBitmap(this, uri);
                 String text = ImageUtil.toBase64(bitmap);
                 // Only the main thread may update the screen.
                 runOnUiThread(() -> {
+                    photoLoading = false;
                     photoBase64 = text;
                     ivPreview.setImageBitmap(bitmap);
                     ivPreview.setVisibility(View.VISIBLE);
@@ -89,8 +165,10 @@ public class NewReportActivity extends AppCompatActivity {
                 });
             } catch (Exception e) {
                 Log.e("NewReport", "Could not read photo", e);
-                runOnUiThread(() -> Toast.makeText(
-                        this, "Could not read that photo", Toast.LENGTH_SHORT).show());
+                runOnUiThread(() -> {
+                    photoLoading = false;
+                    showMessage("Could not read that photo");
+                });
             }
         });
     }
@@ -101,5 +179,6 @@ public class NewReportActivity extends AppCompatActivity {
         super.onDestroy();
     }
 }
+
 
 
