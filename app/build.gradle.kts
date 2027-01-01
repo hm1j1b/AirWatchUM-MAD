@@ -52,4 +52,6 @@ dependencies {
     implementation("com.google.firebase:firebase-ai")
     implementation("com.google.firebase:firebase-appcheck-debug")
     implementation("com.google.guava:guava:31.0.1-android")
+    implementation(libs.play.services.location)
+    implementation(libs.osmdroid.android)
 }
