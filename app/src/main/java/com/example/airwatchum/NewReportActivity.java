@@ -47,6 +47,7 @@ public class NewReportActivity extends AppCompatActivity {
 
     private String photoBase64;   // stays null until a photo is ready
     private boolean photoLoading; // true while a photo is being compressed
+    private int suggestedPosition; // dropdown position the AI last picked, 0 if none
 
     // Runs photo work in the background so the screen doesn't freeze.
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
@@ -162,6 +163,7 @@ public class NewReportActivity extends AppCompatActivity {
                     ivPreview.setImageBitmap(bitmap);
                     ivPreview.setVisibility(View.VISIBLE);
                     Log.d("NewReport", "Photo ready, characters: " + text.length());
+                    suggestType(bitmap, text);
                 });
             } catch (Exception e) {
                 Log.e("NewReport", "Could not read photo", e);
@@ -173,12 +175,45 @@ public class NewReportActivity extends AppCompatActivity {
         });
     }
 
+    // Asks the AI for an issue type. The student can always change it.
+    private void suggestType(Bitmap bitmap, String forPhoto) {
+        IssueClassifier.suggest(bitmap, new IssueClassifier.Callback() {
+            @Override
+            public void onSuggestion(String issueType) {
+                // Ignore late answers: screen closed, or a newer photo was chosen.
+                if (isDestroyed() || forPhoto != photoBase64) return;
+                Log.d("NewReport", "AI suggested: " + issueType);
+
+                // Don't overwrite a type the student chose themselves.
+                int current = spIssueType.getSelectedItemPosition();
+                if (current != 0 && current != suggestedPosition) return;
+
+                // Plus 1 because position 0 is the "Choose issue type" label.
+                suggestedPosition = IssueClassifier.ISSUE_TYPES.indexOf(issueType) + 1;
+                spIssueType.setSelection(suggestedPosition);
+                showMessage("Suggested: " + TYPE_LABELS[suggestedPosition]
+                        + ". Change it if wrong.");
+            }
+
+            @Override
+            public void onError(Exception e) {
+                if (isDestroyed() || forPhoto != photoBase64) return;
+                Log.e("NewReport", "AI suggestion failed", e);
+                showMessage("No suggestion. Choose the type yourself.");
+            }
+        });
+    }
+
     @Override
     protected void onDestroy() {
         executor.shutdown();
         super.onDestroy();
     }
 }
+
+
+
+
 
 
 
