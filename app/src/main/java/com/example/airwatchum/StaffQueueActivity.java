@@ -48,6 +48,8 @@ public class StaffQueueActivity extends AppCompatActivity {
 
         findViewById(R.id.btnRefresh).setOnClickListener(v -> loadReports());
         findViewById(R.id.btnLogout).setOnClickListener(v -> logout());
+        findViewById(R.id.btnMap).setOnClickListener(v ->
+                startActivity(new Intent(this, MapActivity.class)));
     }
 
     @Override

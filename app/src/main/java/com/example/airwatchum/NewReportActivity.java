@@ -1,5 +1,6 @@
 package com.example.airwatchum;
 
+import android.Manifest;
 import android.graphics.Bitmap;
 import android.net.Uri;
 import android.os.Bundle;
@@ -11,6 +12,7 @@ import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.ProgressBar;
 import android.widget.Spinner;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
@@ -26,6 +28,7 @@ import com.example.airwatchum.ai.IssueClassifier;
 import com.example.airwatchum.model.Report;
 import com.example.airwatchum.util.FirestoreReportRepository;
 import com.example.airwatchum.util.ImageUtil;
+import com.example.airwatchum.util.LocationHelper;
 
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -48,6 +51,21 @@ public class NewReportActivity extends AppCompatActivity {
     private String photoBase64;   // stays null until a photo is ready
     private boolean photoLoading; // true while a photo is being compressed
     private int suggestedPosition; // dropdown position the AI last picked, 0 if none
+
+    private TextView tvLocation;
+    private double latitude;         // stays 0 if no location is found
+    private double longitude;
+    private boolean locationLoading; // true while the phone is searching
+
+    // Asks the student to allow location.
+    private final ActivityResultLauncher<String[]> locationPermission =
+            registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(), result -> {
+                if (LocationHelper.hasPermission(this)) {
+                    findLocation();
+                } else {
+                    tvLocation.setText("Location not attached (permission off)");
+                }
+            });
 
     // Runs photo work in the background so the screen doesn't freeze.
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
@@ -92,6 +110,35 @@ public class NewReportActivity extends AppCompatActivity {
         progress = findViewById(R.id.progress);
         btnSubmit = findViewById(R.id.btnSubmit);
         btnSubmit.setOnClickListener(v -> submit());
+
+        tvLocation = findViewById(R.id.tvLocation);
+        if (LocationHelper.hasPermission(this)) {
+            findLocation();
+        } else if (savedInstanceState == null) {
+            locationPermission.launch(new String[]{
+                    Manifest.permission.ACCESS_FINE_LOCATION,
+                    Manifest.permission.ACCESS_COARSE_LOCATION});
+        }
+    }
+
+    private void findLocation() {
+        locationLoading = true;
+        tvLocation.setText("Finding your location...");
+        new LocationHelper(this).getLastLocation(new LocationHelper.Callback() {
+            @Override
+            public void onLocation(double lat, double lng) {
+                locationLoading = false;
+                latitude = lat;
+                longitude = lng;
+                tvLocation.setText("Location attached");
+            }
+
+            @Override
+            public void onUnavailable() {
+                locationLoading = false;
+                tvLocation.setText("Location not attached (check GPS)");
+            }
+        });
     }
 
     private void submit() {
@@ -102,6 +149,10 @@ public class NewReportActivity extends AppCompatActivity {
         // Stop early if something is missing.
         if (photoLoading) {
             showMessage("Photo is still loading");
+            return;
+        }
+        if (locationLoading) {
+            showMessage("Still finding your location");
             return;
         }
         if (typePosition == 0) {
@@ -125,7 +176,8 @@ public class NewReportActivity extends AppCompatActivity {
         report.setBuilding(building);
         report.setDescription(description);
         report.setPhotoBase64(photoBase64); // null if no photo, which is allowed
-        // Latitude and longitude stay 0 until the map role provides LocationHelper.
+        report.setLatitude(latitude);
+        report.setLongitude(longitude);
 
         setSaving(true);
         new FirestoreReportRepository().createReport(report)
