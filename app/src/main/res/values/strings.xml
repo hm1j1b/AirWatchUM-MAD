@@ -61,4 +61,11 @@
     <string name="map_lake">Varsity Lake</string>
     <string name="empty_student">Reports you submit will appear here.</string>
     <string name="empty_staff">No reports to review yet.</string>
+    <!-- wiring strings -->
+    <string name="action_log_out">Log out</string>
+    <string name="action_my_location">Show my location</string>
+    <string name="action_refresh">Refresh</string>
+    <string name="log_out_confirm">Log out of AirWatch UM?</string>
+    <string name="location_pinned">Pinned on the campus map</string>
+    <string name="location_not_attached">No location attached</string>
 </resources>

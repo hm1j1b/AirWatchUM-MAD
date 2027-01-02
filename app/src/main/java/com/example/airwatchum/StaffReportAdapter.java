@@ -1,31 +1,30 @@
 package com.example.airwatchum;
 
-import android.content.Context;
-import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
-import android.util.Base64;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.BaseAdapter;
-import android.widget.ImageView;
 import android.widget.TextView;
+
+import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.airwatchum.model.Report;
 
-import java.text.DateFormat;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
 
-/** Turns each Report into one row of the staff queue. */
-public class StaffReportAdapter extends BaseAdapter {
+/** One row of the staff queue (v2 item_report_staff). */
+public class StaffReportAdapter extends RecyclerView.Adapter<StaffReportAdapter.VH> {
 
-    private final Context context;
+    public interface OnStatusRequest {
+        void onStatusRequest(Report report);
+    }
+
     private final List<Report> reports = new ArrayList<>();
+    private final OnStatusRequest listener;
 
-    public StaffReportAdapter(Context context) {
-        this.context = context;
+    public StaffReportAdapter(OnStatusRequest listener) {
+        this.listener = listener;
     }
 
     public void setReports(List<Report> newReports) {
@@ -34,50 +33,43 @@ public class StaffReportAdapter extends BaseAdapter {
         notifyDataSetChanged();
     }
 
+    @NonNull
     @Override
-    public int getCount() { return reports.size(); }
-
-    @Override
-    public Report getItem(int position) { return reports.get(position); }
-
-    @Override
-    public long getItemId(int position) { return position; }
-
-    @Override
-    public View getView(int position, View row, ViewGroup parent) {
-        if (row == null) {
-            row = LayoutInflater.from(context).inflate(R.layout.item_staff_report, parent, false);
-        }
-        Report report = getItem(position);
-
-        TextView title = row.findViewById(R.id.tvTitle);
-        TextView description = row.findViewById(R.id.tvDescription);
-        TextView details = row.findViewById(R.id.tvDetails);
-        ImageView photo = row.findViewById(R.id.ivPhoto);
-
-        title.setText(text(report.getIssueType()) + " at " + text(report.getBuilding()));
-        description.setText(text(report.getDescription()));
-        details.setText("Status: " + text(report.getStatus()) + "\n"
-                + DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT)
-                .format(new Date(report.getCreatedAt())));
-
-        Bitmap bitmap = decode(report.getPhotoBase64());
-        photo.setImageBitmap(bitmap);
-        photo.setVisibility(bitmap == null ? View.GONE : View.VISIBLE);
-        return row;
+    public VH onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+        View row = LayoutInflater.from(parent.getContext())
+                .inflate(R.layout.item_report_staff, parent, false);
+        return new VH(row);
     }
 
-    private static String text(String value) {
-        return value == null ? "-" : value;
+    @Override
+    public void onBindViewHolder(@NonNull VH h, int position) {
+        Report report = reports.get(position);
+        h.title.setText(StudentReportAdapter.toLabel(report.getIssueType()));
+        h.building.setText(StudentReportAdapter.orDash(report.getBuilding()));
+        h.description.setText(StudentReportAdapter.orDash(report.getDescription()));
+        h.date.setText(StudentReportAdapter.formatDate(report.getCreatedAt()));
+        StatusChip.apply(h.status, report.getStatus());
+        h.update.setOnClickListener(v -> listener.onStatusRequest(report));
+        h.itemView.setOnClickListener(v -> listener.onStatusRequest(report));
     }
 
-    private static Bitmap decode(String base64) {
-        if (base64 == null || base64.isEmpty()) return null;
-        try {
-            byte[] bytes = Base64.decode(base64, Base64.DEFAULT);
-            return BitmapFactory.decodeByteArray(bytes, 0, bytes.length);
-        } catch (IllegalArgumentException e) {
-            return null;
+    @Override
+    public int getItemCount() {
+        return reports.size();
+    }
+
+    static class VH extends RecyclerView.ViewHolder {
+        final TextView title, building, description, date, status;
+        final View update;
+
+        VH(@NonNull View itemView) {
+            super(itemView);
+            title = itemView.findViewById(R.id.report_title);
+            building = itemView.findViewById(R.id.report_building);
+            description = itemView.findViewById(R.id.report_description);
+            date = itemView.findViewById(R.id.report_date);
+            status = itemView.findViewById(R.id.report_status);
+            update = itemView.findViewById(R.id.update_status_button);
         }
     }
 }

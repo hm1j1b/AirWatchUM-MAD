@@ -1,56 +1,70 @@
 package com.example.airwatchum;
 
-import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.ProgressBar;
-import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.activity.EdgeToEdge;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.airwatchum.model.Report;
 import com.example.airwatchum.util.FirestoreReportRepository;
+import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.firebase.auth.FirebaseAuth;
 
-/** Student home: the logged-in student's own reports, newest first. */
+import java.util.List;
+
+/** Student home: the logged-in student's own reports, newest first (v2 design). */
 public class MainActivity extends AppCompatActivity {
 
     private final StudentReportAdapter adapter = new StudentReportAdapter(this::openReport);
     private FirestoreReportRepository repository;
     private ProgressBar progress;
-    private TextView tvEmpty;
+    private boolean showingEmpty = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        EdgeToEdge.enable(this);
-        setContentView(R.layout.activity_main);
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
-            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
-            return insets;
-        });
-
+        setContentView(R.layout.activity_my_reports);
         repository = new FirestoreReportRepository();
+        bindScreen();
+    }
+
+    /** Wires the views of whichever layout is showing right now (list or empty state). */
+    private void bindScreen() {
         progress = findViewById(R.id.progress);
-        tvEmpty = findViewById(R.id.tvEmpty);
 
-        RecyclerView rvReports = findViewById(R.id.rvReports);
-        rvReports.setLayoutManager(new LinearLayoutManager(this));
-        rvReports.setAdapter(adapter);
+        RecyclerView rvReports = findViewById(R.id.report_list);
+        if (rvReports != null) {
+            rvReports.setLayoutManager(new LinearLayoutManager(this));
+            rvReports.setAdapter(adapter);
+        }
 
-        findViewById(R.id.btnNewReport).setOnClickListener(v -> openNewReport());
-        findViewById(R.id.btnLogout).setOnClickListener(v -> logout());
-        findViewById(R.id.btnMap).setOnClickListener(v ->
-                startActivity(new Intent(this, MapActivity.class)));
+        View fab = findViewById(R.id.fab_new_report);
+        if (fab != null) fab.setOnClickListener(v -> openNewReport());
+        View emptyButton = findViewById(R.id.new_report_button);
+        if (emptyButton != null) emptyButton.setOnClickListener(v -> openNewReport());
+
+        BottomNavigationView nav = findViewById(R.id.bottom_nav);
+        if (nav != null) {
+            nav.setSelectedItemId(R.id.nav_reports);
+            nav.setOnItemSelectedListener(item -> {
+                int id = item.getItemId();
+                if (id == R.id.nav_map) {
+                    startActivity(new Intent(this, MapActivity.class));
+                    return true;
+                }
+                if (id == R.id.nav_profile) {
+                    confirmLogout();
+                    return true;
+                }
+                return true;
+            });
+        }
     }
 
     @Override
@@ -61,19 +75,27 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void loadReports() {
-        progress.setVisibility(View.VISIBLE);
-        tvEmpty.setVisibility(View.GONE);
+        if (progress != null) progress.setVisibility(View.VISIBLE);
         repository.getMyReports()
                 .addOnSuccessListener(reports -> {
-                    progress.setVisibility(View.GONE);
-                    adapter.setReports(reports);
-                    tvEmpty.setVisibility(reports.isEmpty() ? View.VISIBLE : View.GONE);
+                    if (progress != null) progress.setVisibility(View.GONE);
+                    showReports(reports);
                 })
                 .addOnFailureListener(e -> {
-                    progress.setVisibility(View.GONE);
+                    if (progress != null) progress.setVisibility(View.GONE);
                     Toast.makeText(this, "Could not load reports: " + e.getMessage(),
                             Toast.LENGTH_LONG).show();
                 });
+    }
+
+    private void showReports(List<Report> reports) {
+        boolean empty = reports.isEmpty();
+        if (empty != showingEmpty) {
+            showingEmpty = empty;
+            setContentView(empty ? R.layout.activity_student_empty : R.layout.activity_my_reports);
+            bindScreen();
+        }
+        adapter.setReports(reports);
     }
 
     private void openReport(Report report) {
@@ -83,15 +105,15 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void openNewReport() {
-        // Opened by name so this compiles before the report form is merged.
-        // Afterwards, replace with: new Intent(this, NewReportActivity.class)
-        Intent intent = new Intent();
-        intent.setClassName(this, "com.example.airwatchum.NewReportActivity");
-        try {
-            startActivity(intent);
-        } catch (ActivityNotFoundException e) {
-            Toast.makeText(this, "Report form is not ready yet", Toast.LENGTH_SHORT).show();
-        }
+        startActivity(new Intent(this, NewReportActivity.class));
+    }
+
+    private void confirmLogout() {
+        new AlertDialog.Builder(this)
+                .setMessage(R.string.log_out_confirm)
+                .setPositiveButton(R.string.action_log_out, (dialog, which) -> logout())
+                .setNegativeButton(R.string.action_cancel, null)
+                .show();
     }
 
     private void logout() {
