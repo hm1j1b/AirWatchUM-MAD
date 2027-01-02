@@ -2,4 +2,48 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+
+    <!-- AirWatch UM v2 : Material 3 colour roles (from the Figma design tokens) -->
+    <color name="primary">#0E7C99</color>
+    <color name="on_primary">#FFFFFF</color>
+    <color name="primary_container">#CFECF4</color>
+    <color name="on_primary_container">#05384A</color>
+    <color name="secondary">#5F7079</color>
+    <color name="on_secondary">#FFFFFF</color>
+    <color name="secondary_container">#DCE7EC</color>
+    <color name="on_secondary_container">#12313A</color>
+    <color name="tertiary">#FF7EB3</color>
+    <color name="on_tertiary">#40102A</color>
+    <color name="tertiary_container">#FFD8E7</color>
+    <color name="on_tertiary_container">#4A0F2B</color>
+    <color name="surface">#F7F9FC</color>
+    <color name="surface_dim">#EDF1F5</color>
+    <color name="surface_container_lowest">#FFFFFF</color>
+    <color name="surface_container_low">#FFFFFF</color>
+    <color name="surface_container">#FFFFFF</color>
+    <color name="surface_container_high">#F1F5F9</color>
+    <color name="surface_container_highest">#E8EEF4</color>
+    <color name="on_surface">#12313A</color>
+    <color name="on_surface_variant">#5F7079</color>
+    <color name="outline">#E3E8EE</color>
+    <color name="outline_variant">#EDF1F5</color>
+    <color name="outline_input">#B9C7CF</color>
+    <color name="error">#D92D20</color>
+    <color name="on_error">#FFFFFF</color>
+    <color name="scrim">#12313A</color>
+    <color name="status_open">#D92D20</color>
+    <color name="status_open_container">#FDECEA</color>
+    <color name="status_in_progress">#F79009</color>
+    <color name="status_in_progress_container">#FFF4DE</color>
+    <color name="status_fixed">#12B76A</color>
+    <color name="status_fixed_container">#E6F7EF</color>
+    <color name="map_surface">#E8F0EC</color>
+    <color name="map_water">#B9DEEA</color>
+    <color name="map_road">#FFFFFF</color>
+    <color name="map_building">#D9E4E9</color>
+    <color name="map_park">#D5E9DC</color>
+
+    <!-- misc -->
+    <color name="scrim_32">#5212313A</color>
+    <color name="handle_40">#6612313A</color>
 </resources>

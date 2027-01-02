@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- report list item (student): thumbnail, title, building, date, status chip -->
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    style="@style/Widget.AirWatchUm.Card"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="@dimen/space_12">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:padding="@dimen/space_12">
+
+        <FrameLayout
+            android:id="@+id/thumb"
+            android:layout_width="@dimen/thumb_small"
+            android:layout_height="@dimen/thumb_small"
+            android:background="@drawable/bg_thumb_tile">
+
+            <ImageView
+                android:id="@+id/thumb_icon"
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:layout_gravity="center"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_water_drop"
+                app:tint="@color/on_surface_variant" />
+        </FrameLayout>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/space_12"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/report_title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textAppearance="@style/TextAppearance.AirWatchUm.TitleMedium"
+                tools:text="Water leak" />
+
+            <TextView
+                android:id="@+id/report_building"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textAppearance="@style/TextAppearance.AirWatchUm.BodyMedium"
+                android:textColor="@color/on_surface_variant"
+                tools:text="Central Library" />
+
+            <TextView
+                android:id="@+id/report_date"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:textAppearance="@style/TextAppearance.AirWatchUm.BodySmall"
+                android:textColor="@color/on_surface_variant"
+                tools:text="12 Nov 2026" />
+        </LinearLayout>
+
+        <!-- status chip: set background and drawableStart per status -->
+        <TextView
+            android:id="@+id/report_status"
+            style="@style/Widget.AirWatchUm.StatusChip"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_chip_open"
+            android:drawableStart="@drawable/dot_open"
+            tools:text="Open" />
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>

@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 07 . Campus map : full-screen map, static pins baked in drawable, legend, bottom card, nav bar (no back arrow) -->
+<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:fitsSystemWindows="true"
+    android:layout_height="match_parent"
+    android:background="@color/map_surface">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <com.google.android.material.appbar.MaterialToolbar
+            android:id="@+id/toolbar"
+            style="@style/Widget.AirWatchUm.Toolbar"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/top_app_bar_height"
+            app:title="@string/title_campus_map" />
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:background="@color/map_surface">
+
+            <ImageView
+                android:id="@+id/map_canvas"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:importantForAccessibility="no"
+                android:scaleType="centerCrop"
+                android:src="@drawable/map_campus" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="272dp"
+                android:layout_marginTop="312dp"
+                android:text="@string/map_lake"
+                android:textAppearance="@style/TextAppearance.AirWatchUm.BodySmall"
+                android:textColor="@color/on_surface_variant" />
+
+            <!-- legend -->
+            <LinearLayout
+                android:id="@+id/legend"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/margin_screen"
+                android:layout_marginTop="@dimen/space_12"
+                android:background="@drawable/bg_legend"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="@dimen/space_12"
+                android:paddingTop="10dp"
+                android:paddingEnd="@dimen/space_12"
+                android:paddingBottom="10dp">
+
+                <ImageView
+                    android:layout_width="8dp"
+                    android:layout_height="8dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/dot_open" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:text="@string/status_open"
+                    android:textAppearance="@style/TextAppearance.AirWatchUm.BodySmall" />
+
+                <ImageView
+                    android:layout_width="8dp"
+                    android:layout_height="8dp"
+                    android:layout_marginStart="@dimen/space_12"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/dot_in_progress" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:text="@string/status_in_progress"
+                    android:textAppearance="@style/TextAppearance.AirWatchUm.BodySmall" />
+
+                <ImageView
+                    android:layout_width="8dp"
+                    android:layout_height="8dp"
+                    android:layout_marginStart="@dimen/space_12"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/dot_fixed" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:text="@string/status_fixed"
+                    android:textAppearance="@style/TextAppearance.AirWatchUm.BodySmall" />
+            </LinearLayout>
+
+            <!-- selected report card -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/selected_report_card"
+                style="@style/Widget.AirWatchUm.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="bottom"
+                android:layout_margin="@dimen/margin_screen">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:padding="@dimen/space_12">
+
+                    <FrameLayout
+                        android:layout_width="@dimen/thumb_small"
+                        android:layout_height="@dimen/thumb_small"
+                        android:background="@drawable/bg_thumb_tile">
+
+                        <ImageView
+                            android:layout_width="28dp"
+                            android:layout_height="28dp"
+                            android:layout_gravity="center"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_water_drop"
+                            app:tint="@color/on_surface_variant" />
+                    </FrameLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/space_12"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/report_water_leak"
+                            android:textAppearance="@style/TextAppearance.AirWatchUm.TitleMedium" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/building_library"
+                            android:textAppearance="@style/TextAppearance.AirWatchUm.BodyMedium"
+                            android:textColor="@color/on_surface_variant" />
+
+                        <TextView
+                            style="@style/Widget.AirWatchUm.StatusChip"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/space_4"
+                            android:background="@drawable/bg_chip_open"
+                            android:drawableStart="@drawable/dot_open"
+                            android:text="@string/status_open" />
+                    </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+        </FrameLayout>
+    </LinearLayout>
+
+    <com.google.android.material.bottomnavigation.BottomNavigationView
+        android:id="@+id/bottom_nav"
+        style="@style/Widget.AirWatchUm.BottomNav"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/navigation_bar_height"
+        android:layout_gravity="bottom"
+        app:menu="@menu/menu_bottom_nav" />
+    <!-- in the Activity: bottomNav.setSelectedItemId(R.id.nav_map); -->
+</androidx.coordinatorlayout.widget.CoordinatorLayout>
