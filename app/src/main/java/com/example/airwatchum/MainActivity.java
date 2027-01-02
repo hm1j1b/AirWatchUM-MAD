@@ -49,6 +49,8 @@ public class MainActivity extends AppCompatActivity {
 
         findViewById(R.id.btnNewReport).setOnClickListener(v -> openNewReport());
         findViewById(R.id.btnLogout).setOnClickListener(v -> logout());
+        findViewById(R.id.btnMap).setOnClickListener(v ->
+                startActivity(new Intent(this, MapActivity.class)));
     }
 
     @Override
