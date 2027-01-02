@@ -4,11 +4,15 @@ import android.Manifest;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.View;
+import android.widget.ImageView;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -17,6 +21,8 @@ import androidx.core.view.WindowInsetsCompat;
 import com.example.airwatchum.model.Report;
 import com.example.airwatchum.util.FirestoreReportRepository;
 import com.example.airwatchum.util.LocationHelper;
+import com.google.android.material.bottomnavigation.BottomNavigationView;
+import com.google.firebase.auth.FirebaseAuth;
 
 import com.google.firebase.firestore.FirebaseFirestoreException;
 
@@ -76,13 +82,7 @@ public class MapActivity extends AppCompatActivity {
                 getSharedPreferences("osmdroid", Context.MODE_PRIVATE));
         Configuration.getInstance().setUserAgentValue(USER_AGENT);
 
-        EdgeToEdge.enable(this);
-        setContentView(R.layout.activity_map);
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
-            Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
-            return insets;
-        });
+        setContentView(R.layout.activity_campus_map);
 
         map = findViewById(R.id.map);
         map.setTileSource(OSM_TILES);
@@ -92,7 +92,21 @@ public class MapActivity extends AppCompatActivity {
         // OpenStreetMap requires this credit on the map.
         map.getOverlays().add(new CopyrightOverlay(this));
 
-        findViewById(R.id.btnBack).setOnClickListener(v -> finish());
+        BottomNavigationView nav = findViewById(R.id.bottom_nav);
+        nav.setSelectedItemId(R.id.nav_map);
+        nav.setOnItemSelectedListener(item -> {
+            int id = item.getItemId();
+            if (id == R.id.nav_reports) {
+                finish();
+                return true;
+            }
+            if (id == R.id.nav_profile) {
+                confirmLogout();
+                return true;
+            }
+            return true;
+        });
+
         findViewById(R.id.btnMyLocation).setOnClickListener(v -> {
             if (LocationHelper.hasPermission(this)) {
                 showMyLocation();
@@ -165,10 +179,54 @@ public class MapActivity extends AppCompatActivity {
             movedToPin = true;
             map.getController().setCenter(pins.get(0).getPosition());
         }
+        bindCard(reports);
         map.invalidate();
         if (pins.isEmpty()) {
             showMessage("No pins yet. Reports without location: " + noLocation);
         }
+    }
+
+    /** Bottom card: the newest report that has a location. Tapping it opens the report. */
+    private void bindCard(List<Report> reports) {
+        View card = findViewById(R.id.selected_report_card);
+        Report newest = null;
+        for (Report report : reports) {
+            if (report.getLatitude() != 0 || report.getLongitude() != 0) {
+                newest = report;
+                break;
+            }
+        }
+        if (newest == null) {
+            card.setVisibility(View.GONE);
+            return;
+        }
+        card.setVisibility(View.VISIBLE);
+        ((TextView) findViewById(R.id.card_title))
+                .setText(StudentReportAdapter.toLabel(newest.getIssueType()));
+        ((TextView) findViewById(R.id.card_building))
+                .setText(StudentReportAdapter.orDash(newest.getBuilding()));
+        StatusChip.apply(findViewById(R.id.card_status), newest.getStatus());
+        ((ImageView) findViewById(R.id.card_icon))
+                .setImageResource(StatusChip.iconFor(newest.getIssueType()));
+        final String reportId = newest.getId();
+        card.setOnClickListener(v -> {
+            Intent intent = new Intent(this, ReportDetailActivity.class);
+            intent.putExtra(ReportDetailActivity.EXTRA_REPORT_ID, reportId);
+            startActivity(intent);
+        });
+    }
+
+    private void confirmLogout() {
+        new AlertDialog.Builder(this)
+                .setMessage(R.string.log_out_confirm)
+                .setPositiveButton(R.string.action_log_out, (dialog, which) -> {
+                    FirebaseAuth.getInstance().signOut();
+                    Intent intent = new Intent(this, LoginActivity.class);
+                    intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                    startActivity(intent);
+                })
+                .setNegativeButton(R.string.action_cancel, null)
+                .show();
     }
 
     private void showMyLocation() {

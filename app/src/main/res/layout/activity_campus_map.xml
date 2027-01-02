@@ -26,22 +26,23 @@
             android:layout_weight="1"
             android:background="@color/map_surface">
 
-            <ImageView
-                android:id="@+id/map_canvas"
+            <org.osmdroid.views.MapView
+                android:id="@+id/map"
                 android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:importantForAccessibility="no"
-                android:scaleType="centerCrop"
-                android:src="@drawable/map_campus" />
+                android:layout_height="match_parent" />
 
-            <TextView
+            <com.google.android.material.floatingactionbutton.FloatingActionButton
+                android:id="@+id/btnMyLocation"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="272dp"
-                android:layout_marginTop="312dp"
-                android:text="@string/map_lake"
-                android:textAppearance="@style/TextAppearance.AirWatchUm.BodySmall"
-                android:textColor="@color/on_surface_variant" />
+                android:layout_gravity="top|end"
+                android:layout_marginTop="@dimen/space_12"
+                android:layout_marginEnd="@dimen/margin_screen"
+                android:contentDescription="@string/action_my_location"
+                android:src="@drawable/ic_my_location"
+                app:backgroundTint="@color/surface_container_lowest"
+                app:fabSize="normal"
+                app:tint="@color/primary" />
 
             <!-- legend -->
             <LinearLayout
@@ -107,7 +108,10 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_gravity="bottom"
-                android:layout_margin="@dimen/margin_screen">
+                android:layout_marginStart="@dimen/margin_screen"
+                android:layout_marginTop="@dimen/margin_screen"
+                android:layout_marginEnd="@dimen/margin_screen"
+                android:layout_marginBottom="96dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -122,6 +126,7 @@
                         android:background="@drawable/bg_thumb_tile">
 
                         <ImageView
+                            android:id="@+id/card_icon"
                             android:layout_width="28dp"
                             android:layout_height="28dp"
                             android:layout_gravity="center"
@@ -138,12 +143,14 @@
                         android:orientation="vertical">
 
                         <TextView
+                            android:id="@+id/card_title"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/report_water_leak"
                             android:textAppearance="@style/TextAppearance.AirWatchUm.TitleMedium" />
 
                         <TextView
+                            android:id="@+id/card_building"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/building_library"
@@ -151,6 +158,7 @@
                             android:textColor="@color/on_surface_variant" />
 
                         <TextView
+                            android:id="@+id/card_status"
                             style="@style/Widget.AirWatchUm.StatusChip"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"

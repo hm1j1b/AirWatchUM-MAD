@@ -10,6 +10,7 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.google.android.material.textfield.TextInputLayout;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.FirebaseFirestore;
@@ -20,6 +21,7 @@ import java.util.Map;
 public class LoginActivity extends AppCompatActivity {
 
     private EditText etEmail, etPassword;
+    private TextInputLayout emailLayout, passwordLayout;
     private ProgressBar progress;
     private Button btnLogin, btnRegister;
     private FirebaseAuth auth;
@@ -28,16 +30,18 @@ public class LoginActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_login);
+        setContentView(R.layout.activity_login_v2);
 
         auth = FirebaseAuth.getInstance();
         db = FirebaseFirestore.getInstance();
 
-        etEmail = findViewById(R.id.etEmail);
-        etPassword = findViewById(R.id.etPassword);
+        etEmail = findViewById(R.id.email_input);
+        etPassword = findViewById(R.id.password_input);
+        emailLayout = findViewById(R.id.email_layout);
+        passwordLayout = findViewById(R.id.password_layout);
         progress = findViewById(R.id.progress);
-        btnLogin = findViewById(R.id.btnLogin);
-        btnRegister = findViewById(R.id.btnRegister);
+        btnLogin = findViewById(R.id.login_button);
+        btnRegister = findViewById(R.id.create_account_button);
 
         btnLogin.setOnClickListener(v -> login());
         btnRegister.setOnClickListener(v -> register());
@@ -54,12 +58,14 @@ public class LoginActivity extends AppCompatActivity {
     }
 
     private boolean inputsValid(String email, String password) {
+        emailLayout.setError(null);
+        passwordLayout.setError(null);
         if (email.isEmpty()) {
-            etEmail.setError("Enter your email");
+            emailLayout.setError("Enter your email");
             return false;
         }
         if (password.length() < 6) {
-            etPassword.setError("At least 6 characters");
+            passwordLayout.setError("At least 6 characters");
             return false;
         }
         return true;

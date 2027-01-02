@@ -6,34 +6,30 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
-import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.ProgressBar;
-import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.activity.EdgeToEdge;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.PickVisualMediaRequest;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
 
 import com.example.airwatchum.ai.IssueClassifier;
 import com.example.airwatchum.model.Report;
 import com.example.airwatchum.util.FirestoreReportRepository;
 import com.example.airwatchum.util.ImageUtil;
 import com.example.airwatchum.util.LocationHelper;
+import com.google.android.material.textfield.MaterialAutoCompleteTextView;
 
+import java.util.Arrays;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-/** Form for a student to report campus damage. */
+/** Form for a student to report campus damage (v2 design). */
 public class NewReportActivity extends AppCompatActivity {
 
     // Shown to the student. Position 0 means nothing has been chosen yet.
@@ -41,10 +37,11 @@ public class NewReportActivity extends AppCompatActivity {
     private static final String[] TYPE_LABELS =
             {"Choose issue type", "Leak", "Broken light", "Litter", "Other"};
 
-    private Spinner spIssueType;
-    private ImageView ivPreview;
-    private EditText etBuilding;
+    private MaterialAutoCompleteTextView issueTypeInput;
+    private MaterialAutoCompleteTextView etBuilding;
     private EditText etDescription;
+    private ImageView ivPreview;
+    private View photoHint;
     private Button btnSubmit;
     private ProgressBar progress;
 
@@ -80,35 +77,30 @@ public class NewReportActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        EdgeToEdge.enable(this);
-        setContentView(R.layout.activity_new_report);
+        setContentView(R.layout.activity_new_report_v2);
 
-        // Keep the form clear of the system bars and the keyboard.
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
-            Insets bars = insets.getInsets(
-                    WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.ime());
-            v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
-            return insets;
-        });
+        // Close button (full-screen dialog style)
+        findViewById(R.id.close_button).setOnClickListener(v -> finish());
 
-        // Fill the dropdown with the labels.
-        spIssueType = findViewById(R.id.spIssueType);
-        ArrayAdapter<String> adapter = new ArrayAdapter<>(
-                this, android.R.layout.simple_spinner_item, TYPE_LABELS);
-        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        spIssueType.setAdapter(adapter);
+        // Issue type dropdown (AI can pre-select it)
+        issueTypeInput = findViewById(R.id.issue_type_input);
+        issueTypeInput.setSimpleItems(Arrays.copyOfRange(TYPE_LABELS, 1, TYPE_LABELS.length));
 
-        // Show images only in the picker.
-        ivPreview = findViewById(R.id.ivPreview);
-        findViewById(R.id.btnPickPhoto).setOnClickListener(v -> photoPicker.launch(
+        // Building: free text with campus suggestions
+        etBuilding = findViewById(R.id.building_input);
+        etBuilding.setSimpleItems(getResources().getStringArray(R.array.um_buildings));
+
+        // Photo tile: tap to pick, preview replaces the placeholder icon
+        ivPreview = findViewById(R.id.ivPhoto);
+        photoHint = findViewById(R.id.photo_hint);
+        findViewById(R.id.photo_tile).setOnClickListener(v -> photoPicker.launch(
                 new PickVisualMediaRequest.Builder()
                         .setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE)
                         .build()));
 
-        etBuilding = findViewById(R.id.etBuilding);
-        etDescription = findViewById(R.id.etDescription);
+        etDescription = findViewById(R.id.description_input);
         progress = findViewById(R.id.progress);
-        btnSubmit = findViewById(R.id.btnSubmit);
+        btnSubmit = findViewById(R.id.submit_button);
         btnSubmit.setOnClickListener(v -> submit());
 
         tvLocation = findViewById(R.id.tvLocation);
@@ -141,8 +133,15 @@ public class NewReportActivity extends AppCompatActivity {
         });
     }
 
+    /** 0 = nothing chosen yet, otherwise the index in TYPE_LABELS. */
+    private int selectedTypePosition() {
+        String text = issueTypeInput.getText() == null ? "" : issueTypeInput.getText().toString().trim();
+        int pos = Arrays.asList(TYPE_LABELS).indexOf(text);
+        return Math.max(pos, 0);
+    }
+
     private void submit() {
-        int typePosition = spIssueType.getSelectedItemPosition();
+        int typePosition = selectedTypePosition();
         String building = etBuilding.getText().toString().trim();
         String description = etDescription.getText().toString().trim();
 
@@ -157,6 +156,7 @@ public class NewReportActivity extends AppCompatActivity {
         }
         if (typePosition == 0) {
             showMessage("Choose an issue type");
+            issueTypeInput.requestFocus();
             return;
         }
         if (building.isEmpty()) {
@@ -214,6 +214,7 @@ public class NewReportActivity extends AppCompatActivity {
                     photoBase64 = text;
                     ivPreview.setImageBitmap(bitmap);
                     ivPreview.setVisibility(View.VISIBLE);
+                    photoHint.setVisibility(View.GONE);
                     Log.d("NewReport", "Photo ready, characters: " + text.length());
                     suggestType(bitmap, text);
                 });
@@ -237,12 +238,12 @@ public class NewReportActivity extends AppCompatActivity {
                 Log.d("NewReport", "AI suggested: " + issueType);
 
                 // Don't overwrite a type the student chose themselves.
-                int current = spIssueType.getSelectedItemPosition();
+                int current = selectedTypePosition();
                 if (current != 0 && current != suggestedPosition) return;
 
                 // Plus 1 because position 0 is the "Choose issue type" label.
                 suggestedPosition = IssueClassifier.ISSUE_TYPES.indexOf(issueType) + 1;
-                spIssueType.setSelection(suggestedPosition);
+                issueTypeInput.setText(TYPE_LABELS[suggestedPosition], false);
                 showMessage("Suggested: " + TYPE_LABELS[suggestedPosition]
                         + ". Change it if wrong.");
             }
@@ -262,10 +263,3 @@ public class NewReportActivity extends AppCompatActivity {
         super.onDestroy();
     }
 }
-
-
-
-
-
-
-

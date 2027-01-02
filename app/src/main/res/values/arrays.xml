@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Suggestions for the building field on the new-report form -->
+    <string-array name="um_buildings">
+        <item>Perpustakaan Utama</item>
+        <item>Dewan Tunku Canselor</item>
+        <item>Fakulti Sains Komputer dan Teknologi Maklumat</item>
+        <item>Fakulti Kejuruteraan</item>
+        <item>Fakulti Perubatan</item>
+        <item>Fakulti Sastera dan Sains Sosial</item>
+        <item>Fakulti Perniagaan dan Ekonomi</item>
+        <item>Akademi Pengajian Melayu</item>
+        <item>Kolej Kediaman Kedua Belas</item>
+        <item>Dewan Kuliah C</item>
+    </string-array>
+</resources>
