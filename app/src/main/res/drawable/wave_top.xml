@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- wave background (top, login) : primaryContainer with a thin tertiaryContainer ribbon -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="412dp"
+    android:height="84dp"
+    android:viewportWidth="412"
+    android:viewportHeight="84">
+    <path
+        android:fillColor="@color/primary_container"
+        android:pathData="M0,0L412,0L412,58C342,84 286,40 206,62C126,84 66,52 0,82Z" />
+    <path
+        android:fillColor="@color/tertiary_container"
+        android:fillAlpha="0.95"
+        android:pathData="M0,0L412,0L412,20C338,38 286,10 210,22C134,34 70,12 0,30Z" />
+</vector>

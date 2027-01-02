@@ -1,0 +1,204 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- AirWatch UM - Android v2 : theme + widget styles (Material 3) -->
+<resources>
+    <style name="Theme.AirWatchV2" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">@color/primary</item>
+        <item name="colorOnPrimary">@color/on_primary</item>
+        <item name="colorPrimaryContainer">@color/primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/on_primary_container</item>
+        <item name="colorSecondary">@color/secondary</item>
+        <item name="colorOnSecondary">@color/on_secondary</item>
+        <item name="colorSecondaryContainer">@color/secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/on_secondary_container</item>
+        <item name="colorTertiary">@color/tertiary</item>
+        <item name="colorOnTertiary">@color/on_tertiary</item>
+        <item name="colorTertiaryContainer">@color/tertiary_container</item>
+        <item name="colorOnTertiaryContainer">@color/on_tertiary_container</item>
+        <item name="android:colorBackground">@color/surface</item>
+        <item name="colorSurface">@color/surface</item>
+        <item name="colorOnSurface">@color/on_surface</item>
+        <item name="colorSurfaceVariant">@color/surface_container_high</item>
+        <item name="colorOnSurfaceVariant">@color/on_surface_variant</item>
+        <item name="colorOutline">@color/outline</item>
+        <item name="colorOutlineVariant">@color/outline_variant</item>
+        <item name="colorError">@color/error</item>
+        <item name="colorOnError">@color/on_error</item>
+        <item name="android:windowBackground">@color/surface</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@color/surface</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="bottomSheetDialogTheme">@style/ThemeOverlay.AirWatchV2.BottomSheet</item>
+    </style>
+
+    <style name="ThemeOverlay.AirWatchV2.BottomSheet" parent="ThemeOverlay.Material3.BottomSheetDialog">
+        <item name="bottomSheetStyle">@style/Widget.AirWatchUm.BottomSheet</item>
+        <item name="android:windowIsFloating">false</item>
+        <item name="android:backgroundDimAmount">0.32</item>
+    </style>
+
+    <style name="Widget.AirWatchUm.BottomSheet" parent="Widget.Material3.BottomSheet.Modal">
+        <item name="android:background">@drawable/bg_sheet</item>
+    </style>
+
+    <!-- Shape -->
+    <style name="ShapeAppearance.AirWatchUm.Fab" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">16dp</item>
+    </style>
+
+    <!-- Buttons -->
+    <style name="Widget.AirWatchUm.Button" parent="Widget.Material3.Button">
+        <item name="android:minHeight">48dp</item>
+        <item name="android:minWidth">64dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="cornerRadius">24dp</item>
+        <item name="android:textAppearance">@style/TextAppearance.AirWatchUm.LabelLarge</item>
+        <item name="iconPadding">8dp</item>
+        <item name="iconSize">18dp</item>
+        <item name="backgroundTint">@color/primary</item>
+        <item name="android:textColor">@color/on_primary</item>
+    </style>
+
+    <style name="Widget.AirWatchUm.Button.Outlined" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:minHeight">48dp</item>
+        <item name="cornerRadius">24dp</item>
+        <item name="strokeColor">@color/outline_input</item>
+        <item name="android:textColor">@color/primary</item>
+        <item name="android:textAppearance">@style/TextAppearance.AirWatchUm.LabelLarge</item>
+    </style>
+
+    <style name="Widget.AirWatchUm.Button.Text" parent="Widget.Material3.Button.TextButton">
+        <item name="android:minHeight">48dp</item>
+        <item name="cornerRadius">24dp</item>
+        <item name="android:textColor">@color/primary</item>
+        <item name="android:textAppearance">@style/TextAppearance.AirWatchUm.LabelLarge</item>
+    </style>
+
+    <style name="Widget.AirWatchUm.Button.Icon" parent="Widget.Material3.Button.IconButton">
+        <item name="android:minWidth">48dp</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="iconTint">@color/on_surface</item>
+        <item name="iconSize">24dp</item>
+    </style>
+
+    <!-- Outlined text fields -->
+    <style name="Widget.AirWatchUm.TextInputLayout" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+        <item name="boxCornerRadiusTopStart">4dp</item>
+        <item name="boxCornerRadiusTopEnd">4dp</item>
+        <item name="boxCornerRadiusBottomStart">4dp</item>
+        <item name="boxCornerRadiusBottomEnd">4dp</item>
+        <item name="boxStrokeColor">@color/outline_input</item>
+        <item name="boxStrokeWidth">1dp</item>
+        <item name="boxStrokeWidthFocused">2dp</item>
+        <item name="boxBackgroundColor">@color/surface</item>
+        <item name="hintTextColor">@color/on_surface_variant</item>
+        <item name="android:textColorHint">@color/on_surface_variant</item>
+        <item name="android:textColor">@color/on_surface</item>
+        <item name="android:minHeight">56dp</item>
+    </style>
+
+    <style name="Widget.AirWatchUm.TextInputLayout.Dropdown" parent="Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu">
+        <item name="boxCornerRadiusTopStart">4dp</item>
+        <item name="boxCornerRadiusTopEnd">4dp</item>
+        <item name="boxCornerRadiusBottomStart">4dp</item>
+        <item name="boxCornerRadiusBottomEnd">4dp</item>
+        <item name="boxStrokeColor">@color/outline_input</item>
+        <item name="boxStrokeWidth">1dp</item>
+        <item name="boxStrokeWidthFocused">2dp</item>
+        <item name="boxBackgroundColor">@color/surface</item>
+        <item name="hintTextColor">@color/on_surface_variant</item>
+        <item name="android:textColorHint">@color/on_surface_variant</item>
+        <item name="android:textColor">@color/on_surface</item>
+        <item name="android:minHeight">56dp</item>
+    </style>
+
+    <!-- Cards -->
+    <style name="Widget.AirWatchUm.Card" parent="Widget.Material3.CardView.Outlined">
+        <item name="cardCornerRadius">12dp</item>
+        <item name="cardElevation">0dp</item>
+        <item name="strokeColor">@color/outline</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="cardBackgroundColor">@color/surface_container_lowest</item>
+    </style>
+
+    <!-- Toolbar -->
+    <style name="Widget.AirWatchUm.Toolbar" parent="Widget.Material3.Toolbar">
+        <item name="android:minHeight">@dimen/top_app_bar_height</item>
+        <item name="android:background">@color/surface</item>
+        <item name="titleTextAppearance">@style/TextAppearance.AirWatchUm.TitleLarge</item>
+        <item name="titleTextColor">@color/on_surface</item>
+        <item name="navigationIconTint">@color/on_surface</item>
+        <item name="contentInsetStartWithNavigation">0dp</item>
+        <item name="contentInsetStart">4dp</item>
+        <item name="titleMarginStart">4dp</item>
+    </style>
+
+    <!-- Bottom navigation -->
+    <style name="Widget.AirWatchUm.BottomNav" parent="Widget.Material3.BottomNavigationView">
+        <item name="android:background">@color/surface_container_lowest</item>
+        <item name="android:minHeight">@dimen/navigation_bar_height</item>
+        <item name="itemIconTint">@color/nav_item_tint</item>
+        <item name="itemTextColor">@color/nav_item_tint</item>
+        <item name="itemIconSize">24dp</item>
+        <item name="itemActiveIndicatorStyle">@style/Widget.AirWatchUm.BottomNav.Indicator</item>
+        <item name="labelVisibilityMode">labeled</item>
+        <item name="itemTextAppearanceActive">@style/TextAppearance.AirWatchUm.LabelMedium</item>
+        <item name="itemTextAppearanceInactive">@style/TextAppearance.AirWatchUm.LabelMedium</item>
+    </style>
+
+    <style name="Widget.AirWatchUm.BottomNav.Indicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
+        <item name="android:color">@color/primary_container</item>
+        <item name="android:width">64dp</item>
+        <item name="android:height">32dp</item>
+    </style>
+
+    <!-- Extended FAB -->
+    <style name="Widget.AirWatchUm.ExtendedFab" parent="Widget.Material3.ExtendedFloatingActionButton.Primary">
+        <item name="android:minHeight">@dimen/fab_height</item>
+        <item name="backgroundTint">@color/primary</item>
+        <item name="android:textColor">@color/on_primary</item>
+        <item name="iconTint">@color/on_primary</item>
+        <item name="android:textAppearance">@style/TextAppearance.AirWatchUm.LabelLarge</item>
+        <item name="iconSize">24dp</item>
+        <item name="shapeAppearanceOverlay">@style/ShapeAppearance.AirWatchUm.Fab</item>
+    </style>
+
+    <!-- Filter chip -->
+    <style name="Widget.AirWatchUm.Chip.Filter" parent="Widget.Material3.Chip.Filter">
+        <item name="chipBackgroundColor">@color/chip_filter_bg</item>
+        <item name="chipStrokeColor">@color/chip_filter_stroke</item>
+        <item name="chipStrokeWidth">1dp</item>
+        <item name="chipCornerRadius">8dp</item>
+        <item name="chipMinHeight">32dp</item>
+        <item name="chipStartPadding">8dp</item>
+        <item name="chipEndPadding">12dp</item>
+        <item name="checkedIconVisible">true</item>
+        <item name="checkedIconTint">@color/on_secondary_container</item>
+        <item name="checkedIconMargin">4dp</item>
+        <item name="android:textColor">@color/chip_filter_text</item>
+        <item name="android:textAppearance">@style/TextAppearance.AirWatchUm.LabelLarge</item>
+        <item name="ensureMinTouchTargetSize">true</item>
+    </style>
+
+    <!-- Status chip (dot + label) : apply bg/dot per status -->
+    <style name="Widget.AirWatchUm.StatusChip" parent="">
+        <item name="android:minHeight">@dimen/status_chip_height</item>
+        <item name="android:paddingStart">10dp</item>
+        <item name="android:paddingEnd">12dp</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:drawablePadding">6dp</item>
+        <item name="android:textAppearance">@style/TextAppearance.AirWatchUm.LabelMedium</item>
+        <item name="android:textColor">@color/on_surface</item>
+    </style>
+
+    <!-- Detail row label / value -->
+    <style name="TextAppearance.AirWatchUm.DetailLabel" parent="TextAppearance.Material3.BodySmall">
+        <item name="android:textColor">@color/on_surface_variant</item>
+    </style>
+
+    <style name="TextAppearance.AirWatchUm.DetailValue" parent="TextAppearance.Material3.BodyLarge">
+        <item name="android:textColor">@color/on_surface</item>
+    </style>
+</resources>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- wave background (bottom) : primaryContainer, crest sits 100dp into a 260dp layer -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="412dp"
+    android:height="160dp"
+    android:viewportWidth="412"
+    android:viewportHeight="160">
+    <path
+        android:fillColor="@color/primary_container"
+        android:pathData="M0,0C70,26 130,4 206,20C282,36 342,16 412,30L412,160L0,160Z" />
+</vector>

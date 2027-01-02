@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- static schematic of the campus map (412 x 709) : roads, parks, Varsity Lake, buildings and 5 status pins.
+     Swap this ImageView for a real map (e.g. osmdroid / Google Maps) and render the pins as markers when wired to live data. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="412dp"
+    android:height="709dp"
+    android:viewportWidth="412"
+    android:viewportHeight="709">
+    <path android:fillColor="@color/map_surface" android:pathData="M0,0 h412 v709 h-412 z" />
+    <path android:fillColor="@color/map_park" android:pathData="M232,213 a75,75 0 1,0 150,0 a75,75 0 1,0 -150,0 z" />
+    <path android:fillColor="@color/map_park" android:pathData="M24,581 a60,60 0 1,0 120,0 a60,60 0 1,0 -120,0 z" />
+    <path android:fillColor="@color/map_water" android:pathData="M232,396 a73,73 0 1,0 146,0 a73,73 0 1,0 -146,0 z" />
+    <path android:fillColor="@color/map_road" android:pathData="M0,148 h412 v16 h-412 z" />
+    <path android:fillColor="@color/map_road" android:pathData="M0,508 h412 v12 h-412 z" />
+    <path android:fillColor="@color/map_road" android:pathData="M196,0 h16 v709 h-16 z" />
+    <path android:fillColor="@color/map_road" android:pathData="M320,148 h10 v360 h-10 z" />
+    <path android:fillColor="@color/map_building" android:pathData="M36,44 h96 v66 h-96 z" />
+    <path android:fillColor="@color/map_building" android:pathData="M232,46 h118 v72 h-118 z" />
+    <path android:fillColor="@color/map_building" android:pathData="M40,196 h100 v92 h-100 z" />
+    <path android:fillColor="@color/map_building" android:pathData="M236,196 h108 v80 h-108 z" />
+    <path android:fillColor="@color/map_building" android:pathData="M36,366 h84 v96 h-84 z" />
+    <path android:fillColor="@color/map_building" android:pathData="M240,556 h118 v70 h-118 z" />
+    <path android:fillColor="@color/map_building" android:pathData="M60,560 h84 v64 h-84 z" />
+    <path android:fillColor="@color/status_open" android:strokeColor="@color/surface_container_lowest" android:strokeWidth="2" android:pathData="M105,76 a15,15 0 1,0 30,0 a15,15 0 1,0 -30,0 z" />
+    <path android:fillColor="@color/surface_container_lowest" android:pathData="M116,76 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0 z" />
+    <path android:fillColor="@color/status_in_progress" android:strokeColor="@color/surface_container_lowest" android:strokeWidth="2" android:pathData="M277,86 a15,15 0 1,0 30,0 a15,15 0 1,0 -30,0 z" />
+    <path android:fillColor="@color/surface_container_lowest" android:pathData="M288,86 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0 z" />
+    <path android:fillColor="@color/status_fixed" android:strokeColor="@color/surface_container_lowest" android:strokeWidth="2" android:pathData="M273,236 a15,15 0 1,0 30,0 a15,15 0 1,0 -30,0 z" />
+    <path android:fillColor="@color/surface_container_lowest" android:pathData="M284,236 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0 z" />
+    <path android:fillColor="@color/status_open" android:strokeColor="@color/surface_container_lowest" android:strokeWidth="2" android:pathData="M95,416 a15,15 0 1,0 30,0 a15,15 0 1,0 -30,0 z" />
+    <path android:fillColor="@color/surface_container_lowest" android:pathData="M106,416 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0 z" />
+    <path android:fillColor="@color/status_in_progress" android:strokeColor="@color/surface_container_lowest" android:strokeWidth="2" android:pathData="M105,316 a15,15 0 1,0 30,0 a15,15 0 1,0 -30,0 z" />
+    <path android:fillColor="@color/surface_container_lowest" android:pathData="M116,316 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0 z" />
+</vector>
